@@ -44,7 +44,9 @@ jobs:
       - name: Package Windows installer
         shell: pwsh
         run: |
-          & npx --no-install electron-builder --win nsis *>&1 | Out-File -FilePath package.log -Encoding utf8
+          # --publish never: electron-builder must not try to publish itself,
+          # the release is created by softprops/action-gh-release below.
+          & npx --no-install electron-builder --win nsis --publish never *>&1 | Out-File -FilePath package.log -Encoding utf8
           if ($LASTEXITCODE -ne 0) {
             # GitHub annotations are visible on the public run page without
             # signing in, unlike the truncated raw logs and artifacts.
