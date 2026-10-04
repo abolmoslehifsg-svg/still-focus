@@ -46,10 +46,11 @@ jobs:
         run: |
           & npx --no-install electron-builder --win nsis *>&1 | Out-File -FilePath package.log -Encoding utf8
           if ($LASTEXITCODE -ne 0) {
-            "### electron-builder failed (exit $LASTEXITCODE)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-            '<pre><code>' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-            Get-Content package.log -Tail 60 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-            '</code></pre>' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            # GitHub annotations are visible on the public run page without
+            # signing in, unlike the truncated raw logs and artifacts.
+            $lines = Get-Content package.log -Tail 40
+            $msg = ($lines -join '%0A') -replace '\{|\}', ''
+            Write-Output "::error::electron-builder failed with exit $LASTEXITCODE%0A$msg"
             exit $LASTEXITCODE
           }
 
